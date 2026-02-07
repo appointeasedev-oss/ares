@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AXON Dashboard</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 2rem; }
+      .card { padding: 1rem; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 1rem; }
+      pre { background: #f7f7f7; padding: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>AXON Dashboard</h1>
+    <div class="card">
+      <h2>Latest Metrics</h2>
+      <pre id="metrics">Loading...</pre>
+    </div>
+    <div class="card">
+      <h2>Latest Sample</h2>
+      <pre id="sample">Loading...</pre>
+    </div>
+    <script>
+      async function loadReport(path, fallback) {
+        try {
+          const response = await fetch(path);
+          if (!response.ok) return fallback;
+          return await response.json();
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      async function init() {
+        const metrics = await loadReport('../reports/metrics.json', { loss: null, loss_history: [] });
+        const evalReport = await loadReport('../reports/eval.json', { sample: 'No sample yet.' });
+        document.getElementById('metrics').textContent = JSON.stringify(metrics, null, 2);
+        document.getElementById('sample').textContent = evalReport.sample;
+      }
+      init();
+    </script>
+  </body>
+</html>
